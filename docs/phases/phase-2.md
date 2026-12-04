@@ -136,10 +136,22 @@ Out of scope: AI enrichment (Phase 3), search and listing pages (Phase 5),
 removing tenders withdrawn from BOAMP.
 
 ## Gate 2 acceptance
-- [ ] `tender:import` creates at least 200 tenders from the live API
-- [ ] A second run creates no duplicate
-- [ ] Unparseable notices are flagged in `tender_import_issue`, run continues
-- [ ] No contact name, email or phone in any field or table (LEG-02 test and
-      live database search)
-- [ ] Fixtures contain no real personal data
-- [ ] `make lint`, `make test`, `make config-check` pass; CI green on the PR
+
+Approved by the client on 2026-12-04. Evidence from the live site on `main`
+the same day:
+
+- [x] `tender:import` creates at least 200 tenders from the live API (564
+      tenders; the latest run fetched 787 notices and kept 541)
+- [x] A second run creates no duplicate (0 created, 0 updated, 541
+      unchanged; no `field_notice_id` appears twice)
+- [x] Unparseable notices are flagged in `tender_import_issue`, run continues
+      (kernel tests; the live data had no unparseable notice, so the table
+      is empty)
+- [x] No contact name, email or phone in any field or table (LEG-02 test and
+      live database search: 0 emails and 0 phone numbers in every revision of
+      titles, descriptions and buyers, taxonomy terms and import logs; import
+      queue empty)
+- [x] Fixtures contain no real personal data (only the synthetic
+      `contact@example.invalid`, used to test scrubbing)
+- [x] `make lint`, `make test`, `make config-check` pass; CI green on the PR
+      (PR #5 and `main`)

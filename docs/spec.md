@@ -222,7 +222,7 @@ Phases read left to right on the top row, then continue on the second row. Diamo
 - [ ] Spec v0.1 approved, Phase 0 may start
 - [x] Gate 0 approved
 - [x] Gate 1 approved
-- [ ] Gate 2 approved
+- [x] Gate 2 approved
 - [ ] Gate 3 approved
 - [ ] Gate 4 approved
 - [ ] Gate 5 approved
@@ -246,7 +246,7 @@ Three items need a client decision before Phase 2; the rest have a planned fallb
 
 ## 11. Decision log and change requests
 
-Eleven decisions are recorded; one change request (CR-01) is approved.
+Twelve decisions are recorded; one change request (CR-01) is approved.
 
 **Decision log**
 
@@ -263,6 +263,7 @@ Eleven decisions are recorded; one change request (CR-01) is approved.
 | 2026-12-01 | D-02: notice selection = BOAMP descriptors 163 and 186, then keep if any CPV starts with 72 or the notice has no CPV; drop if it has CPV codes and none is 72 (see CR-01) | Client |
 | 2026-12-01 | D-03: a rectification is imported as its own tender with notice type "Rectificatif" | Client |
 | 2026-12-01 | D-04: award results are imported as "Avis d'attribution"; the award winner (`titulaire`) is never stored | Client |
+| 2026-12-04 | Public tender listing and detail pages pulled forward from Phase 5 (PR #6): plain Views, no Search API, facets or AI; Phase 5 switches the listing to the search index | Client |
 
 **Change requests**
 

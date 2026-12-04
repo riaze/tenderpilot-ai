@@ -5,7 +5,8 @@ enriches them with Claude. Portfolio showcase for French Drupal recruiters.
 
 - v1 spec (source of truth): docs/spec.md. Read only the sections you need.
 - Long-term vision, NOT in scope now: docs/roadmap-tenderpilot.md.
-- Current phase: 2 (Import). Brief: docs/phases/phase-2.md
+- Current phase: 3 (AI enrichment). Brief: docs/phases/phase-3.md (draft,
+  awaiting client approval: no tender_ai code before it is approved)
 - Do NOT start the next phase until the client says the gate is approved.
   When a gate is approved, update the "Current phase" line above.
 
