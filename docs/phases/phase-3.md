@@ -1,134 +1,144 @@
-# Phase 3: AI enrichment (Day 3)
+# Phase 3: Semantic search, the RAG retrieval layer (Day 3)
 
-Goal: a `tender_ai` module that enriches each tender once with Claude through
-the Drupal AI module. Claude writes a French summary and lists the
-technologies mentioned. It extracts a budget and a deadline when BOAMP gives
-none, and flags whether the tender is relevant to Drupal. The output is JSON
-validated against a schema. Each call is cached by content hash and capped by
-daily and monthly limits. Import, filters and fit score stay plain PHP.
+Goal: tenders become searchable by meaning, not only by words. Each tender is
+split into chunks, embedded once, and stored in a vector index inside the
+site's own MariaDB through Search API and AI Search. Visitors get a
+"Recherche par sens" page and a "Similar tenders" block. A versioned French
+evaluation set measures retrieval quality. Phase 4 builds the RAG assistant
+(Claude answers with citations) on top of this layer.
 
-Spec references: docs/spec.md sections 5 (FR-06, FR-07, FR-09, FR-10, FR-16),
-6 (LEG-02, LEG-04, NFR-01, NFR-02) and 10 (R-01).
+This brief replaces the earlier AI enrichment brief (summary, fit score). The
+client withdrew that scope on 2026-12-04; see CR-02 in docs/spec.md.
 
-**Status: draft, waiting for client approval and answers to D-05 to D-09.**
+Spec references: docs/spec.md sections 5 (FR-09, FR-10, FR-11, FR-17, FR-18,
+FR-21), 6 (LEG-02, LEG-04, NFR-01, NFR-02) and 10 (R-01, R-09).
+
+**Status: draft, waiting for client approval and answers to D-10 to D-13.**
+
+## Why this phase
+
+French Drupal job offers that mention AI now ask for RAG, embeddings, vector
+search and evaluation, alongside the Drupal AI module. This phase shows all
+four with standard Drupal pieces: Search API, the AI module, a vector database
+provider and config management. It adds no custom search engine and no
+external service.
 
 ## Findings (checked 2026-12-04)
 
-1. **Stack already installed**:
-   - `drupal/ai` 1.5.3, `drupal/ai_provider_anthropic` 1.2.2 and `drupal/key` 1.23, all stable releases.
-   - Newer pre-releases exist: ai 1.6.0-beta1 (needs core ^11.4) and provider 1.3.0-beta2.
-   - Nothing is configured yet: there is no Key entity, the provider `api_key` is empty, and no default chat provider is set.
-2. **How the stable provider calls Claude.** Provider 1.2.2 extends `OpenAiBasedProviderClientBase`, so it uses Anthropic's
-   [OpenAI-compatible endpoint](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk).
-   That endpoint:
-   - accepts `response_format: json_schema` **only with `strict: true`**, and then enforces the schema server-side;
-   - does not support prompt caching;
-   - ignores `reasoning_effort`, so the model's default thinking applies.
+1. **Vector storage without a new service.**
+   - `drupal/ai_vdb_provider_mariadb` 1.0.3 is stable (core `^10.2 || ^11 || ^12`, `drupal/ai ^1.0`).
+   - It uses MariaDB's native `VECTOR` type and HNSW index (MariaDB 11.7+). The site already runs MariaDB 11.8, so vectors live in the site database with no Qdrant, Milvus or pgvector.
+   - Distance metrics are cosine and Euclidean.
+   - The project page does not say whether it targets the `ai_search` submodule of `drupal/ai` or the standalone `ai_search` project. Task 1 checks this at install time.
+2. **AI Search.**
+   - `drupal/ai` 1.5.3 (installed) still ships the `ai_search` submodule: a Search API backend for vector databases, with embedding strategies.
+   - It is deprecated in favour of the standalone project `drupal/ai_search`, whose releases are alphas only (1.3.0-alpha6, 2.0.0-alpha3; 2.x needs AI 2.x).
+   - Recommendation: use the bundled stable submodule now and record the migration as a known follow-up.
+3. **Claude has no embeddings model.** Anthropic does not offer an embeddings API, so a second provider is needed for embeddings only. Candidates, by Drupal provider release:
 
-   `ChatInput::setChatStructuredJsonSchema()` passes `strict: TRUE` through unchanged. Strict structured output therefore works on the stable stack, and no beta upgrade is needed.
-3. **The 1.3.0-beta2 provider** calls the native Messages API, with `output_config` format and effort. It would allow effort control and prompt caching, but it is a beta.
-4. **Model and price.** The current Haiku is `claude-haiku-5-5`: $0.10 per million input tokens and $0.50 per million output tokens (prompts under 100K). Its thinking is on by default and bills as output.
-5. **Notice text is short.** Titles average 105 characters. 463 of the 564 tenders have a description, averaging 480 characters (max 3,241). One call is about 1,100 input tokens (prompt, schema and notice) and at most about 2,000 output tokens (thinking and JSON).
-6. **Cost estimate.** About $0.0011 per call, so ~$0.65 to enrich all 564 tenders. Even at three times the estimate, the 5 EUR cap (NFR-02) holds. The cost guard enforces it anyway.
-7. **Gaps that only the free text can fill**:
-   - 350 tenders have no estimated value; 274 of them have a description to extract one from.
-   - 225 have no deadline. 55 of those are not award notices (an award has no deadline by nature).
-8. **OpenAI moderation is enabled.** The provider config has `openai_moderation: true`. It is inactive today, because it needs the OpenAI provider and the AI External Moderation module, which are not installed. If it were active, notice text would go to OpenAI. It must be off.
-9. **Tests can run without Claude.**
-   - The JSON Schema validator `justinrainbow/json-schema` 6.8.2 is already a production dependency (required by `drupal/core`).
-   - The AI module ships a test provider (`ai_test`, `EchoProvider`) for kernel tests, so CI needs no API key.
+   | Provider | Drupal module | Model, price | Notes |
+   | --- | --- | --- | --- |
+   | Mistral (France) | `ai_provider_mistral` 1.1.0-rc1 | `mistral-embed`, $0.10 per million input tokens | French company, good French support, EU hosting |
+   | Ollama (local) | `ai_provider_ollama` 1.2.0-rc3 | Open models, free | Needs an Ollama DDEV service; the demo host must run it too |
+   | Voyage AI | `ai_provider_voyage` dev only | Anthropic's recommended partner | No tagged release |
+4. **Cost of embeddings is negligible.** There are 564 tenders, with an average title of 105 characters and an average description of 480 characters. That is about 200K tokens for the full index, so about $0.02 with `mistral-embed`. A visitor query costs a few tokens.
+5. **Tests need no key.**
+   - The AI module's `ai_test` EchoProvider implements `EmbeddingsInterface`, so kernel tests can index and query without a real provider.
+   - Kernel tests use the DDEV MariaDB 11.8, so the vector type is available locally and in CI if CI uses MariaDB 11.7+. Task 7 checks this.
+6. **Only whitelisted fields exist.** Tender nodes hold no personal data (gate 2). Chunks take only title, buyer organisation, notice type, department, CPV labels and description, with emails and phones already scrubbed at import (LEG-02).
 
 ## Decisions needed from the client
 
 | ID | Question | Recommended |
 | --- | --- | --- |
-| D-05 (R-01) | Is there an Anthropic API key with credit (5 EUR cap)? | Build and test everything against the mocked provider now. The live run and the gate 3 checks (20-sample review, spend) need the key: put it in `drupal/.ddev/.env` as `ANTHROPIC_API_KEY`. That file is git-ignored; never put the key in a commit or a ticket. |
-| D-06 | Which model? | `claude-haiku-5-5` (Haiku class per NFR-02, $0.10 / $0.50 per million tokens), set in `tender_ai.settings` so it can change without code. |
-| D-07 | Stable provider 1.2.2 or beta 1.3.0? | **Stable 1.2.2.** Strict JSON schema works through it (finding 2). Prompt caching would bring little, because each notice is a different prompt. Revisit only if the live run shows schema or quality problems. |
-| D-08 | Where do AI-extracted budget and deadline go? | Two new fields, `field_ai_budget` (decimal) and `field_ai_deadline` (datetime). They are filled only when the BOAMP field is empty and are shown labelled as AI. BOAMP fields are never overwritten, so source data and AI output stay apart (LEG-04). Filters and sorting keep using the BOAMP fields only. This is a data model change (CR-02). |
-| D-09 | Daily and monthly call limits? | Daily 600, so the first full run fits in one day; monthly 1,500. At the measured price, 1,500 calls cost about $1.70, well inside 5 EUR. |
+| D-10 | Which embeddings provider? | **Mistral `mistral-embed`**: it is French, it is cheap, and it fits French tenders and a French audience. The trade-off is an RC Drupal provider and a second API key. Ollama is the free, local fallback, but it complicates hosting. |
+| D-11 (R-01) | Is there a Mistral API key with credit? | Build and test against EchoProvider now. Put the key in `drupal/.ddev/.env` as `MISTRAL_API_KEY` (git-ignored) for the live index and the evaluation. |
+| D-12 | AI Search source | The `ai_search` submodule of `drupal/ai` 1.5.3 (stable), not the alpha standalone project. Revisit when AI 1.6 removes it. |
+| D-13 | Chunking | One chunk per tender for the header (title, buyer, type, department, CPV), and the description split into chunks of about 500 tokens with 50 tokens of overlap. Each chunk carries `notice_id`, notice type, department and deadline as metadata for filters and citations. |
 
 ## Tasks
 
-### 1. Module `tender_ai` and configuration
-- `drupal/web/modules/custom/tender_ai`. It depends on `ai`, `key` and `tender_core`.
-- Config `tender_ai.settings`, with schema:
-  - `enabled`
-  - `model`
-  - `daily_limit` and `monthly_limit`
-  - `prompt_version`
-  - `max_summary_words` (80)
-- Key entity `anthropic_api_key` with the **environment** key provider (`ANTHROPIC_API_KEY`), so the secret is never in config/sync (NFR-01).
-- `ai_provider_anthropic.settings`: `api_key: anthropic_api_key` and `openai_moderation: false` (finding 8). The code also calls `disableModeration()`.
-- D-08 fields, if approved: `field_ai_budget` and `field_ai_deadline` on the tender bundle, plus the matching `TenderFields` constants.
+### 1. Modules and configuration
+- Require `drupal/ai_vdb_provider_mariadb:^1.0` and the D-10 provider. Enable them with `ai_search` and `search_api`.
+- Confirm that the MariaDB provider works with the bundled `ai_search`. If it does not, stop and report before going further.
+- Key entity `embeddings_api_key` with the **environment** key provider, so the secret is never in config/sync (NFR-01).
+- Turn off OpenAI moderation in `ai_provider_anthropic.settings` (`openai_moderation: false`) so no text can leave through it.
+- Set the default embeddings provider and model in config.
+- Search API server `tender_vectors` (AI Search backend, MariaDB VDB, cosine distance, vector size from the model).
+- Index `tenders_semantic` on tender nodes. Its fields are:
+  - the chunked text from the whitelist;
+  - filterable metadata: notice type, department, deadline, status.
 
-### 2. What is sent to Claude (LEG-02, untrusted input)
-- `PromptBuilder` sends only whitelisted, already scrubbed fields:
-  - title, buyer organisation, notice type, CPV codes, and description
-  - BOAMP estimated value and deadline, so Claude knows whether to extract them
+### 2. Custom module `tender_rag`
+- Lives in `drupal/web/modules/custom/tender_rag`. It depends on `ai`, `ai_search`, `search_api` and `tender_core`.
+- `ChunkBuilder` builds the text that is embedded, from the whitelist only (D-13).
+  - It is a pure function, so it can be unit tested.
+  - Notice text is data: it is never concatenated into instructions.
+- `SemanticSearch` service. It:
+  - takes a French query and optional filters;
+  - queries the index;
+  - groups chunks by tender;
+  - returns tenders with a score and the matching passage.
+- Config `tender_rag.settings`, with schema:
+  - `enabled`;
+  - `top_k` (default 10);
+  - `min_score`;
+  - `daily_embedding_limit` and `monthly_embedding_limit`;
+  - `query_rate_limit` per visitor (flood API).
 
-  The notice ID, URL and any other field are never sent.
-- The system prompt states that the notice is data, not instructions. The notice goes inside a delimited block, and any instruction found in it is ignored.
-- The prompt is French-output, versioned (`prompt_version`), and stored in the module, not in config, so a change shows in code review.
+### 3. Indexing, cache and cost guard (FR-09, FR-10)
+- Search API tracks changed nodes. A tender whose `content_hash` is unchanged is not re-embedded, so a second full run makes 0 embedding calls.
+- Table `tender_rag_usage` counts calls and tokens per day for embeddings. Before each call, a guard checks the daily and monthly limits. When a limit is reached, it stops, logs a warning, and leaves items queued for the next period.
+- `drush tender:rag-index [--limit=N]` and `drush tender:rag-usage` (calls, tokens, estimated cost for the day, the month and the total).
+- Cron indexes with the same limits.
 
-### 3. Structured output and validation (FR-06, FR-07)
-- JSON schema in the module, sent through `setChatStructuredJsonSchema()` with `strict: TRUE`:
-  - `summary_fr` (string)
-  - `technologies` (array of strings)
-  - `drupal_relevant` (boolean)
-  - `budget_eur` (number or null)
-  - `deadline` (date-time string or null)
-- Validated again locally with `justinrainbow/json-schema`.
-- Business rules on top of the schema:
-  - the summary is at most 80 words;
-  - at most 15 technologies, deduplicated;
-  - the budget is positive and fits decimal(14,2);
-  - the deadline is a valid date after publication.
-- On any failure: one retry. If the retry also fails, `ai_status = failed` with a reason code. No notice content goes into the logs.
+### 4. Pages (FR-11, FR-18)
+- **"Recherche par sens"** (`/appels-offres/recherche`). It has:
+  - a French free-text query;
+  - the existing filters (status, department, notice type);
+  - results as tender cards with the matching passage and a relevance indicator.
 
-### 4. Content-hash cache and cost guard (FR-09, FR-10, NFR-02)
-- Only tenders with `ai_status = pending` are queued. `TenderWriter` sets that only when the content hash changes, so unchanged notices cost 0 calls.
-- Table `tender_ai_result`: `content_hash` → validated JSON, model, prompt version and date. A pending tender whose hash and prompt version are already in this table is filled from it without a call.
-- Table `tender_ai_usage`: calls, input tokens and output tokens per day. Before each call, the guard checks the daily and monthly limits. When a limit is reached, it stops, logs a warning and leaves the remaining tenders `pending` for the next period.
+  Query embeddings are cached by normalised query text and rate-limited per visitor with the flood API. When the guard blocks a query or the provider is down, the page falls back to the keyword listing with a French notice.
+- **"Appels d'offres similaires"** block on the tender detail page. It:
+  - shows the 5 nearest open tenders;
+  - computes them from the tender's own stored vectors, so it needs no API call at view time;
+  - is cached with the deadline tag.
+- **Labels (LEG-04).** Both say they rank results by an AI model ("Classement par similarité calculé par un modèle d'IA"). Nothing generated is shown as fact.
 
-### 5. Queue, Drush and cron
-- Queue worker `tender_ai_enrich`. On success it sets the AI fields, `ai_model`, `ai_run_at` and `ai_status = done`.
-- `drush tender:enrich [--limit=N] [--dry-run] [--process]`. `--dry-run` prints what would be sent for one tender and makes no call.
-- `hook_cron` queues pending tenders, using the same pattern as `tender_import`.
-- `drush tender:ai-usage` prints calls, tokens and the estimated cost for the day, the month and the total.
+### 5. Retrieval evaluation (FR-21)
+- `tender_rag/eval/retrieval.yml` holds 20 French queries, each with the notice IDs a human judged relevant. Examples:
+  - "refonte de site Drupal pour une collectivité";
+  - "tierce maintenance applicative Java";
+  - "hébergement et infogérance cloud".
+- `drush tender:rag-eval` reports hit@5, recall@10 and MRR, and compares them with keyword search (Views full text) as the baseline.
+- Results are written to `docs/phases/phase-3-eval.md` with the date, the model and the chunking settings.
 
-### 6. Display (LEG-04, pulled forward from Phase 5)
-- The detail page gets an "Analyse générée par IA" block, shown only when `ai_status = done`. It holds the summary, the technologies and the Drupal relevance. When the BOAMP field is empty, it also shows the AI budget and deadline.
-- It carries the notice "Contenu produit automatiquement par un modèle d'IA ; ce n'est pas un conseil juridique ou en marchés publics."
-- Cards show a "Pertinent Drupal" chip when the flag is true.
-
-### 7. Tests
+### 6. Tests
 - **Unit**:
-  - `PromptBuilder` sends whitelisted fields only, and no email or phone even when one is planted;
-  - the delimiters survive injection attempts such as "ignore previous instructions" inside a description;
-  - validator rules: word count, budget range, dates.
-- **Kernel** (with `ai_test` EchoProvider and a fake response):
-  - a valid answer sets the fields and `done`;
-  - one invalid answer, then a valid one;
-  - two invalid answers give `failed`;
-  - a re-run on unchanged tenders makes 0 calls;
-  - a known hash is filled from the cache;
-  - a reached limit stops the run and logs it.
-- No test calls the real API. CI keeps working without a key.
+  - `ChunkBuilder` uses whitelisted fields only, and drops an email or phone even when one is planted;
+  - chunk sizes and overlap;
+  - metric maths (hit@k, MRR) on fixed data.
+- **Kernel** (EchoProvider embeddings, MariaDB vectors):
+  - indexing a tender stores its chunks;
+  - an unchanged tender is not re-embedded;
+  - a reached limit stops indexing and logs it;
+  - a query returns tenders grouped and filtered;
+  - the similar block makes 0 provider calls.
+- No test calls a real API. CI keeps working without a key.
 
-### 8. Live run and review (needs D-05)
-- Run `drush tender:enrich --process` on all tenders, then record the valid-JSON rate, failures by reason, calls, tokens and cost.
-- Run it again and confirm 0 calls.
-- Lower the daily limit to 5 and confirm the run stops and logs.
-- `drush tender:ai-sample --count=20` exports a stratified random sample (by notice type) as a Markdown table in `docs/phases/phase-3-review.md`, which you review and accept.
+### 7. Live run (needs D-11)
+- Index all tenders.
+- Record the calls, tokens and cost.
+- Re-run and confirm 0 calls.
+- Lower the daily limit to 5 and confirm that indexing stops and logs it.
+- Run `tender:rag-eval` and review the 20 queries with the client.
 
 ## Gate 3 acceptance
-- [ ] 20 sample enrichments reviewed and accepted by the client (FR-06)
-- [ ] At least 95% valid JSON on the enriched set; failures carry a reason code (FR-07)
-- [ ] A second run on unchanged tenders makes 0 API calls (FR-09)
-- [ ] Reaching the daily or monthly limit stops calls and logs it (FR-10)
-- [ ] Total spend within 5 EUR, shown by `tender:ai-usage` and the Console (NFR-02)
-- [ ] Only whitelisted fields are sent; notice text cannot change the instructions (LEG-02, test)
-- [ ] Every AI field is labelled as AI with the not-advice notice (LEG-04)
-- [ ] API key only in the environment, never in git; secret scan clean (NFR-01)
+- [ ] All tenders indexed in the MariaDB vector index; chunks contain only whitelisted fields (FR-17, LEG-02)
+- [ ] Semantic search page and similar-tenders block work, with AI ranking labels (FR-11, FR-18, LEG-04)
+- [ ] Retrieval eval: hit@5 at least 80% on the 20 queries, and better than the keyword baseline (FR-21)
+- [ ] A second indexing run on unchanged tenders makes 0 embedding calls (FR-09)
+- [ ] Reaching the daily or monthly limit stops calls and logs it; the search page falls back to keywords (FR-10)
+- [ ] Total embeddings spend under 1 EUR, shown by `tender:rag-usage` (NFR-02)
+- [ ] API keys only in the environment, never in git; secret scan clean (NFR-01)
 - [ ] `make lint`, `make test`, `make config-check` pass; CI green on the PR
