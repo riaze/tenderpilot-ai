@@ -8,7 +8,7 @@ slogan: 'Développement Drupal et intégration de l’IA'
 page:
   403: ''
   404: ''
-  front: /home
+  front: /appels-offres
 admin_compact_mode: false
 weight_select_max: 100
 default_langcode: fr

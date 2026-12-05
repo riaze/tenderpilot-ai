@@ -253,9 +253,11 @@ hr {
   color: var(--color-accent);
 }
 
-.site-nav ul,
-.language-switcher ul,
-.footer-nav ul {
+/* :not(.contextual-links) leaves Drupal's edit menus (shown to editors on
+   hover) hidden until their pencil button is clicked. */
+.site-nav ul:not(.contextual-links),
+.language-switcher ul:not(.contextual-links),
+.footer-nav ul:not(.contextual-links) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
@@ -264,8 +266,8 @@ hr {
   list-style: none;
 }
 
-.site-nav a,
-.language-switcher a {
+.site-nav ul:not(.contextual-links) a,
+.language-switcher ul:not(.contextual-links) a {
   display: inline-block;
   padding-block: var(--space-2);
   color: var(--color-text);
@@ -273,19 +275,19 @@ hr {
   text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav a.is-active,
-.site-nav a[aria-current="page"] {
+.site-nav ul:not(.contextual-links) a:hover,
+.site-nav ul:not(.contextual-links) a.is-active,
+.site-nav ul:not(.contextual-links) a[aria-current="page"] {
   color: var(--color-accent);
   text-decoration: underline;
 }
 
-.language-switcher a {
+.language-switcher ul:not(.contextual-links) a {
   color: var(--color-muted);
   font-size: var(--step--1);
 }
 
-.language-switcher a.is-active {
+.language-switcher ul:not(.contextual-links) a.is-active {
   color: var(--color-text);
   text-decoration: underline;
 }
