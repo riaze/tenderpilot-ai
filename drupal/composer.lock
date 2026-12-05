@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "00c50a3857532e781ba36e73cbfb7aeb",
+    "content-hash": "c60f43d3764f9c5b22ca9b1ceca8f0af",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1631,6 +1631,64 @@
             "published-time": "2026-11-19T09:46:04+00:00"
         },
         {
+            "name": "drupal/ai_vdb_provider_mariadb",
+            "version": "1.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/ai_vdb_provider_mariadb.git",
+                "reference": "1.0.3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/ai_vdb_provider_mariadb-1.0.3.zip",
+                "reference": "1.0.3",
+                "shasum": "0460d0249fe1fe41ff01651511323be6b9cfbf88"
+            },
+            "require": {
+                "drupal/ai": "^1.0",
+                "drupal/core": "^10.2 || ^11 || ^12",
+                "ext-mysqli": "*",
+                "php": ">=8.1"
+            },
+            "suggest": {
+                "mariadb-server": "MariaDB 11.7+ with Vector support"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.0.3",
+                    "datestamp": "1795742201",
+                    "security-coverage": {
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "jcmartinez",
+                    "homepage": "https://www.drupal.org/user/275152"
+                }
+            ],
+            "description": "MariaDB Vector DB Provider for the AI module",
+            "homepage": "https://www.drupal.org/project/ai_vdb_provider_mariadb",
+            "keywords": [
+                "AI",
+                "Drupal",
+                "MariaDB",
+                "Vector Database"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/ai_vdb_provider_mariadb",
+                "issues": "https://www.drupal.org/project/issues/ai_vdb_provider_mariadb"
+            },
+            "published-time": "2026-11-27T01:16:21+00:00"
+        },
+        {
             "name": "drupal/core",
             "version": "11.4.14",
             "source": {
@@ -2390,6 +2448,68 @@
             "published-time": "2026-09-25T11:05:30+00:00"
         },
         {
+            "name": "drupal/gemini_provider",
+            "version": "1.1.1",
+            "source": {
+                "type": "git",
+                "url": "https://git.drupalcode.org/project/gemini_provider.git",
+                "reference": "1.1.1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/gemini_provider-1.1.1.zip",
+                "reference": "1.1.1",
+                "shasum": "1fb4f2cc645817e31bc788e06fdedd4b92e11eb2"
+            },
+            "require": {
+                "drupal/ai": "^1.2",
+                "drupal/core": "^10 || ^11",
+                "drupal/key": "*",
+                "google-gemini-php/client": "^2.7"
+            },
+            "conflict": {
+                "google-gemini-php/client": ">=2.8"
+            },
+            "require-dev": {
+                "drush/drush": "^12 || ^13"
+            },
+            "type": "drupal-module",
+            "extra": {
+                "drupal": {
+                    "version": "1.1.1",
+                    "datestamp": "1794312344",
+                    "security-coverage": {
+                        "status": "not-covered",
+                        "message": "Project has not opted into security advisory coverage!"
+                    }
+                }
+            },
+            "notification-url": "https://packages.drupal.org/8/downloads",
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "jibla",
+                    "homepage": "https://www.drupal.org/user/1013184"
+                },
+                {
+                    "name": "lekso surameli",
+                    "homepage": "https://www.drupal.org/user/3709459"
+                }
+            ],
+            "description": "Gemini provider for AI module.",
+            "homepage": "https://www.drupal.org/project/gemini_provider",
+            "keywords": [
+                "Actively maintained",
+                "Integrations"
+            ],
+            "support": {
+                "source": "https://git.drupalcode.org/project/gemini_provider"
+            },
+            "published-time": "2026-11-10T12:05:23+00:00"
+        },
+        {
             "name": "drupal/honeypot",
             "version": "2.2.2",
             "source": {
@@ -3117,6 +3237,87 @@
             ],
             "time": "2026-11-22T16:52:20+00:00",
             "published-time": "2026-11-22T22:05:57+00:00"
+        },
+        {
+            "name": "google-gemini-php/client",
+            "version": "2.7.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/google-gemini-php/client.git",
+                "reference": "d61ebe8e8f7acc2aa66ce2e8a57c23bf32e1e340"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/google-gemini-php/client/zipball/d61ebe8e8f7acc2aa66ce2e8a57c23bf32e1e340",
+                "reference": "d61ebe8e8f7acc2aa66ce2e8a57c23bf32e1e340",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1.0",
+                "php-http/discovery": "^1.19.2",
+                "psr/http-client-implementation": "*",
+                "psr/http-factory-implementation": "*"
+            },
+            "require-dev": {
+                "guzzlehttp/guzzle": "^7.8.1",
+                "guzzlehttp/psr7": "^2.6.2",
+                "laravel/pint": "^1.18.1",
+                "mockery/mockery": "^1.6.7",
+                "pestphp/pest": "^2.32.3",
+                "phpstan/phpstan": "^2.1.32"
+            },
+            "suggest": {
+                "ext-fileinfo": "Reads upload file size and mime type if not provided"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/Gemini.php"
+                ],
+                "psr-4": {
+                    "Gemini\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fatih AYDIN",
+                    "email": "aydinfatih52@gmail.com"
+                }
+            ],
+            "description": "Gemini API is a supercharged PHP API client that allows you to interact with the Gemini API",
+            "keywords": [
+                "Gemini",
+                "banana",
+                "client",
+                "gemini-pro",
+                "google",
+                "language",
+                "natural",
+                "nlp",
+                "php",
+                "processing",
+                "sdk"
+            ],
+            "support": {
+                "issues": "https://github.com/google-gemini-php/client/issues",
+                "source": "https://github.com/google-gemini-php/client/tree/2.7.4"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Plytas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/aydinfatih",
+                    "type": "github"
+                }
+            ],
+            "time": "2025-12-29T17:51:16+00:00",
+            "published-time": "2025-12-29T17:52:11+00:00"
         },
         {
             "name": "grasmash/expander",
