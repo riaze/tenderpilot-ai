@@ -5,6 +5,8 @@ module:
   admin_toolbar_tools: 0
   ai: 0
   ai_provider_anthropic: 0
+  ai_search: 0
+  ai_vdb_provider_mariadb: 0
   announcements_feed: 0
   automated_cron: 0
   big_pipe: 0
@@ -26,6 +28,7 @@ module:
   field_ui: 0
   file: 0
   filter: 0
+  gemini_provider: 0
   help: 0
   honeypot: 0
   image: 0
@@ -56,6 +59,7 @@ module:
   taxonomy: 0
   tender_core: 0
   tender_import: 0
+  tender_rag: 0
   text: 0
   token: 0
   toolbar: 0

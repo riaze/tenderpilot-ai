@@ -1,0 +1,14 @@
+enabled: true
+index_id: tenders_semantic
+limits:
+  embeddings:
+    daily: 1000
+    monthly: 5000
+rate_per_minute:
+  embeddings: 90
+price_per_million_tokens:
+  embeddings: 0
+query_rate_limit: 30
+top_k: 10
+similar_count: 5
+cron_batch: 25

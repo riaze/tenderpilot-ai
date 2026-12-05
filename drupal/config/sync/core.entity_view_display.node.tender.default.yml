@@ -187,6 +187,11 @@ content:
     third_party_settings: {  }
     weight: 8
     region: content
+  tender_rag_similar:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
 hidden:
   field_ai_status: true
   field_content_hash: true

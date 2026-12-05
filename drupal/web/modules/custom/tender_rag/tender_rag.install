@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for TenderPilot RAG.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_schema().
+ */
+function tender_rag_schema(): array {
+  $schema['tender_rag_usage'] = [
+    'description' => 'AI calls per day and operation type, for the cost guard (FR-10).',
+    'fields' => [
+      'day' => [
+        'type' => 'varchar_ascii',
+        'length' => 10,
+        'not null' => TRUE,
+        'description' => 'Day in the site time zone, Y-m-d.',
+      ],
+      'operation' => [
+        'type' => 'varchar_ascii',
+        'length' => 32,
+        'not null' => TRUE,
+        'description' => 'AI operation type, e.g. embeddings or chat.',
+      ],
+      'calls' => [
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'input_chars' => [
+        'type' => 'int',
+        'size' => 'big',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+        'default' => 0,
+        'description' => 'Characters sent; tokens are estimated from it.',
+      ],
+    ],
+    'primary key' => ['day', 'operation'],
+  ];
+  return $schema;
+}

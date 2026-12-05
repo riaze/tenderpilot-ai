@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * "Similar tenders" block on a tender page.
+ *
+ * Available variables:
+ * - items: list of {title, url, deadline}: open tenders closest in meaning.
+ */
+#}
+<section class="tender-similar" aria-labelledby="tender-similar-title">
+  <h2 id="tender-similar-title">{{ 'Similar open tenders'|t }}</h2>
+  <ul class="tender-similar__list">
+    {% for item in items %}
+      <li>
+        <a href="{{ item.url }}">{{ item.title }}</a>
+        {% if item.deadline %}<span class="tender-similar__deadline">{{ item.deadline }}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  <p class="ai-notice">{{ 'Ranking by similarity computed by an AI model.'|t }}</p>
+</section>

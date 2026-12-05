@@ -1,0 +1,12 @@
+name: 'TenderPilot RAG'
+type: module
+description: 'Semantic search over tenders: AI Search vector index in MariaDB, similar tenders, cost guard and retrieval evaluation.'
+package: TenderPilot
+core_version_requirement: ^11.1
+dependencies:
+  - ai:ai
+  - ai:ai_search
+  - search_api:search_api
+  - tender_core:tender_core
+'interface translation project': tender_rag
+'interface translation server pattern': modules/custom/tender_rag/translations/%language.po

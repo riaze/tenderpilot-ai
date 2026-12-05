@@ -1,0 +1,29 @@
+{#
+/**
+ * @file
+ * Results of the "search by meaning" page.
+ *
+ * Available variables:
+ * - items: list of {card, passage}: the tender teaser and the matching
+ *   passage of its description.
+ * - count: number of items.
+ */
+#}
+<section class="view view-tenders tender-rag" aria-labelledby="tender-rag-results-title">
+  <h2 id="tender-rag-results-title" class="view-header">{{ 'Tenders closest in meaning: @count'|t({'@count': count}) }}</h2>
+  <p class="ai-notice">{{ 'Ranking by similarity computed by an AI model. Always check the official notice; this is not legal or procurement advice.'|t }}</p>
+  {% if items %}
+    <div class="view-content">
+      {% for item in items %}
+        <div class="tender-rag__result">
+          {{ item.card }}
+          {% if item.passage %}
+            <p class="tender-rag__passage"><span class="visually-hidden">{{ 'Matching passage:'|t }} </span>{{ item.passage }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>{{ 'No tender matches this description with these filters.'|t }}</p>
+  {% endif %}
+</section>
