@@ -13,7 +13,7 @@ client withdrew that scope on 2026-12-04; see CR-02 in docs/spec.md.
 Spec references: docs/spec.md sections 5 (FR-09, FR-10, FR-11, FR-17, FR-18,
 FR-21), 6 (LEG-02, LEG-04, NFR-01, NFR-02) and 10 (R-01, R-09).
 
-**Status: draft, waiting for client approval and answers to D-10 to D-13.**
+**Status: approved 2026-12-05. D-10 changed to Google Gemini (free tier); D-11 to D-13 as recommended.**
 
 ## Why this phase
 
@@ -51,17 +51,28 @@ external service.
 
 | ID | Question | Recommended |
 | --- | --- | --- |
-| D-10 | Which embeddings provider? | **Mistral `mistral-embed`**: it is French, it is cheap, and it fits French tenders and a French audience. The trade-off is an RC Drupal provider and a second API key. Ollama is the free, local fallback, but it complicates hosting. |
-| D-11 (R-01) | Is there a Mistral API key with credit? | Build and test against EchoProvider now. Put the key in `drupal/.ddev/.env` as `MISTRAL_API_KEY` (git-ignored) for the live index and the evaluation. |
+| D-10 | Which embeddings provider? | **Decided: Google Gemini `gemini-embedding-001`** (3,072 dimensions) through `gemini_provider` 1.1.1 (stable), on the free tier. Mistral was recommended first, but it ended free API access in November 2026 (the key returned HTTP 402), and Claude has no free tier. |
+| D-11 (R-01) | Is there an API key? | **Decided:** `GEMINI_API_KEY` in `drupal/.ddev/.env` (git-ignored), read by the Key module's environment provider. Tests use EchoProvider. |
 | D-12 | AI Search source | The `ai_search` submodule of `drupal/ai` 1.5.3 (stable), not the alpha standalone project. Revisit when AI 1.6 removes it. |
-| D-13 | Chunking | One chunk per tender for the header (title, buyer, type, department, CPV), and the description split into chunks of about 500 tokens with 50 tokens of overlap. Each chunk carries `notice_id`, notice type, department and deadline as metadata for filters and citations. |
+| D-13 | Chunking | **Decided, built with AI Search's `contextual_chunks` strategy:** the description is split into chunks of 500 tokens with 50 tokens of overlap, and the title, buyer, notice type, department and CPV are added to every chunk as context (better than one separate header chunk). Node ID, notice type, department, deadline and status are stored as filter columns. |
+
+## Build notes (2026-12-05)
+
+Things learned while building, which changed the plan:
+
+- **Chunking and the whitelist are configuration, not code.** AI Search's indexing options (`contextual_content`, `main_content`, `attributes`) implement D-13. The whitelist is the index field list, and a test checks it against config/sync. So there is no custom `ChunkBuilder`.
+- **AI Search hides embedding failures.** It logs a failed chunk and still marks the item indexed. `IndexRunner` therefore indexes one tender at a time and checks that vectors were stored. If none were, it puts the tender back in the queue. It stops when the cost guard refuses calls. Search API's own cron indexing is off for this index (`cron_limit: 0`).
+- **The index must use `ai_search_tracker`.** With Search API's default tracker, the chunk progress of a changed tender is not reset, so re-indexing deleted its vectors and stored none.
+- **Gemini's free tier allows 100 embedding requests per minute.** The runner paces itself to 90 per minute (`rate_per_minute`).
+- **The MariaDB VDB provider overrides AI Search's backend config schema** and leaves out `embedding_collection_size`. Gemini does not batch embeddings anyway, so the key is left out.
+- **Kernel tests now run on MariaDB 11.8** (`make test` and CI), as in production, so the vector tests run for real instead of being skipped on SQLite.
 
 ## Tasks
 
 ### 1. Modules and configuration
 - Require `drupal/ai_vdb_provider_mariadb:^1.0` and the D-10 provider. Enable them with `ai_search` and `search_api`.
 - Confirm that the MariaDB provider works with the bundled `ai_search`. If it does not, stop and report before going further.
-- Key entity `embeddings_api_key` with the **environment** key provider, so the secret is never in config/sync (NFR-01).
+- Key entity `gemini_api_key` with the **environment** key provider, so the secret is never in config/sync (NFR-01).
 - Turn off OpenAI moderation in `ai_provider_anthropic.settings` (`openai_moderation: false`) so no text can leave through it.
 - Set the default embeddings provider and model in config.
 - Search API server `tender_vectors` (AI Search backend, MariaDB VDB, cosine distance, vector size from the model).
@@ -132,6 +143,22 @@ external service.
 - Re-run and confirm 0 calls.
 - Lower the daily limit to 5 and confirm that indexing stops and logs it.
 - Run `tender:rag-eval` and review the 20 queries with the client.
+
+## Evidence for gate 3 (2026-12-05)
+
+Measured on DDEV. Items stay unticked until the client approves the gate.
+
+| Check | Result |
+| --- | --- |
+| Index | 564 of 564 tenders indexed, 579 chunks in the `tender_vectors` MariaDB table (VECTOR(3072), cosine HNSW index) |
+| Whitelist | Index fields match the whitelist (unit test on config/sync). Kernel test: notice ID, source URL and estimated value are never sent. Live scan: 0 emails and 0 phone numbers in the 579 chunks |
+| Retrieval eval ([phase-3-eval.md](phase-3-eval.md)) | Semantic hit@5 **95%**, recall@10 74%, MRR 0.92. Keyword baseline: hit@5 25%, recall@10 7%, MRR 0.25. The client still has to review the 20 judgements |
+| Re-run | A second `drush tender:rag-index` indexed 0 tenders with 0 calls; a kernel test also covers this, and that a changed tender is embedded again |
+| Limit | With the daily limit set to 12 and 10 calls already used, the run indexed 2 tenders, stopped and logged "paused by the cost guard"; no tender was left indexed without vectors. A kernel test covers the daily limit, the monthly limit and the kill switch |
+| Fallback | With the kill switch off, the search page shows a warning and a link to the keyword listing; the failure is not page-cached |
+| Spend | 617 embedding calls in total (about 93,000 tokens), all on the Gemini free tier: $0 (`drush tender:rag-usage`) |
+| Secrets | The key is only in `drupal/.ddev/.env` (git-ignored); config/sync holds the Key entity with the env provider and no value |
+| Quality | `make lint` clean, `make test` 76 tests on MariaDB, `make config-check` clean |
 
 ## Gate 3 acceptance
 - [ ] All tenders indexed in the MariaDB vector index; chunks contain only whitelisted fields (FR-17, LEG-02)

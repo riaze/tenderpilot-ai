@@ -69,7 +69,7 @@ The hard limits are one week of work, no spend beyond existing subscriptions plu
 | --- | --- |
 | C-01 | Duration: 7 working days, one phase at a time, each gated |
 | C-02 | Budget: existing cloud subscription only. Claude API limited to 5 EUR with a hard cap in the Console |
-| C-03 | Claude subscription tokens (OAuth) are not used in the app. Official Anthropic Provider module with an API key only. Embeddings (Claude has no embeddings model) use one provider chosen in D-10, also with an API key in the Key module |
+| C-03 | Claude subscription tokens (OAuth) are not used in the app. Official Anthropic Provider module with an API key only. Embeddings (Claude has no embeddings model) use Google Gemini (D-10), also with an API key in the Key module. The AI module keeps every provider swappable by config |
 | C-04 | Pure Drupal: no framework outside Drupal, no headless front end in v1 |
 | C-05 | Reuse the existing Claude Code project and its setup. No new repository. Unwanted code is deleted |
 | C-06 | Drupal 11, PHP 8.3, DDEV for local work |
@@ -153,7 +153,7 @@ Data flows left to right: import, index, retrieve, then Claude answers only from
 | tenderpilot theme | Custom | Twig templates, AI labels, legal pages |
 | ai, ai\_search (submodule), ai\_provider\_anthropic, key | Contrib | Provider abstraction, vector search backend, Claude access, secret storage |
 | ai\_vdb\_provider\_mariadb | Contrib | Vector storage in MariaDB 11.8 (native VECTOR type) |
-| Embeddings provider (D-10) | Contrib | Embeddings, since Claude has none |
+| gemini\_provider | Contrib | Gemini embeddings (free tier), since Claude has none (D-10) |
 | search\_api | Contrib | Index and tracking |
 
 **Tender content type**
@@ -168,7 +168,7 @@ Data flows left to right: import, index, retrieve, then Claude answers only from
 | estimated\_value | Decimal, optional | BOAMP |  |
 | source\_url | Link | BOAMP | Link to the original notice |
 | content\_hash | String | Computed | Re-embedding key (FR-09) |
-| ai\_status, ai\_summary\_fr, ai\_technologies, ai\_drupal\_relevant, fit\_score, fit\_reason, ai\_model, ai\_run\_at | Various | Planned | Never created; withdrawn by CR-02 |
+| ai\_status, ai\_summary\_fr, ai\_technologies, ai\_drupal\_relevant, fit\_score, fit\_reason, ai\_model, ai\_run\_at | Various | Phase 1 | Created in Phase 1, unused since CR-02; removal planned in Phase 6 cleanup |
 
 Chunks and vectors live in the AI Search tables of the MariaDB VDB provider, not in node fields. Usage counters and the answer cache live in `tender_rag` tables.
 
@@ -244,19 +244,20 @@ Three items need a client decision before Phase 2; the rest have a planned fallb
 
 | ID | Risk or open decision | Impact | Mitigation or decision needed | Owner |
 | --- | --- | --- | --- | --- |
-| R-01 | API credit: the Claude subscription does not cover API billing; embeddings need a second provider key | Live runs of phases 3 and 4 blocked | Build and test with the AI module's EchoProvider; client adds an embeddings key (D-11, before the phase 3 live run) and Claude credit with a 5 EUR cap (before the phase 4 live run) | Client |
+| R-01 | API credit: the Claude API and Mistral have no free API tier | Live run of phase 4 needs a chat model | Phase 3 uses the Gemini free tier (key added 2026-12-05). Phase 4 starts on Gemini Flash (free) and switches to Claude by config if the client buys credit (5 EUR cap) | Client |
 | R-02 | Hosting for the public demo is not chosen | Phase 7 blocked | Client names the host (VPS or PHP hosting from the existing subscription) or free options are researched. **Decision needed before Phase 7** | Client |
 | R-03 | BOAMP API fields are inconsistent (string JSON, eForms) | Import bugs | Normaliser with fixtures; unparseable notices flagged | Developer |
 | R-04 | Notices contain personal contact data | RGPD breach | Whitelist import, drop contact fields, never send them to the LLM (LEG-02). Emails and phone numbers in free text are scrubbed; a person's name written inside free text cannot be detected reliably (accepted residual risk) | Developer |
 | R-06 | Drupal module versions vs Drupal 10 or 11 | Install friction | Check compatibility at install; prefer Drupal 11 unless a module blocks | Developer |
 | R-07 | One week is tight for 8 phases | Scope slip | Priority order: M requirements first; S and C items are cut before M | PM |
 | R-08 | Competing free services already exist | Looks redundant | Position as a portfolio showcase, not a product | PM |
-| R-09 | RAG stack maturity: the bundled `ai_search` submodule is deprecated (removed in AI 1.6), the standalone project is alpha, the Mistral provider is RC | Upgrade work later | Pin stable versions now (AI 1.5.x, MariaDB VDB 1.0.x); document the migration to standalone `ai_search`; keep provider choice in config | Developer |
+| R-09 | RAG stack maturity: the bundled `ai_search` submodule is deprecated (removed in AI 1.6), the standalone project is alpha; `gemini_provider` is stable but not covered by security advisories | Upgrade work later | Pin stable versions now (AI 1.5.x, MariaDB VDB 1.0.x, Gemini 1.1.x); document the migration to standalone `ai_search`; keep provider choice in config | Developer |
+| R-10 | Free-tier limits and terms: Gemini allows 100 embedding requests per minute and may use free-tier content to improve its products | Slow indexing; data reuse by Google | Indexing is paced to 90 per minute; only public BOAMP open data with no personal fields is sent (LEG-02). Never send private data on a free tier | Developer |
 | D-01 | Drupal 10.x or 11 | Recruiter signal | Recommended: 11 if modules allow. Client to confirm | Client |
 
 ## 11. Decision log and change requests
 
-Thirteen decisions are recorded; two change requests (CR-01, CR-02) are approved.
+Fourteen decisions are recorded; two change requests (CR-01, CR-02) are approved.
 
 **Decision log**
 
@@ -275,10 +276,11 @@ Thirteen decisions are recorded; two change requests (CR-01, CR-02) are approved
 | 2026-12-01 | D-04: award results are imported as "Avis d'attribution"; the award winner (`titulaire`) is never stored | Client |
 | 2026-12-04 | Public tender listing and detail pages pulled forward from Phase 5 (PR #6): plain Views, no Search API, facets or AI; Phase 5 switches the listing to the search index | Client |
 | 2026-12-04 | CR-02: RAG replaces per-tender enrichment and the fit score in v1, to match what the French job market asks for (RAG, embeddings, vector search, agents) | Client |
+| 2026-12-05 | D-10 to D-13 approved with one change: embeddings use Google Gemini `gemini-embedding-001` on its free tier, because Mistral and Claude no longer offer free API access. Phase 3 brief approved | Client |
 
 **Change requests**
 
 | ID | Date | Change | Impact on scope, time, budget | Status |
 | --- | --- | --- | --- | --- |
 | CR-01 | 2026-12-01 | FR-01 "CPV 72 only" becomes the D-02 rule: MAPA notices rarely carry a CPV code, and the API cannot filter on CPV | Scope: more notices (780 candidates for 90 days, 536 kept), no time or budget impact | Approved |
-| CR-02 | 2026-12-04 | Phases 3 to 5 become semantic search, RAG assistant, and AI agent with dashboard. FR-06, FR-08 and FR-16 withdrawn; FR-07, FR-09 to FR-13 and FR-15 reworded; FR-17 to FR-22 and NFR-07 added. Keyword facets (old FR-11) dropped: the existing Views filters stay | Scope: same 7 days; budget: adds at most 1 EUR of embeddings; adds one contrib VDB module and one embeddings provider | Approved (direction); decisions D-10 to D-13 open in docs/phases/phase-3.md |
+| CR-02 | 2026-12-04 | Phases 3 to 5 become semantic search, RAG assistant, and AI agent with dashboard. FR-06, FR-08 and FR-16 withdrawn; FR-07, FR-09 to FR-13 and FR-15 reworded; FR-17 to FR-22 and NFR-07 added. Keyword facets (old FR-11) dropped: the existing Views filters stay | Scope: same 7 days; budget: adds at most 1 EUR of embeddings; adds one contrib VDB module and one embeddings provider | Approved; D-10 to D-13 decided 2026-12-05 |

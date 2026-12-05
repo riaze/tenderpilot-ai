@@ -7,8 +7,7 @@ with Claude and citations (RAG). Portfolio showcase for French Drupal recruiters
 - v1 spec (source of truth): docs/spec.md. Read only the sections you need.
 - Long-term vision, NOT in scope now: docs/roadmap-tenderpilot.md.
 - Current phase: 3 (semantic search, RAG retrieval; CR-02). Brief:
-  docs/phases/phase-3.md (draft, awaiting client approval: no tender_rag code
-  before it is approved)
+  docs/phases/phase-3.md (approved 2026-12-05)
 - Do NOT start the next phase until the client says the gate is approved.
   When a gate is approved, update the "Current phase" line above.
 
@@ -19,9 +18,10 @@ with Claude and citations (RAG). Portfolio showcase for French Drupal recruiters
 - Legal: open data only (BOAMP, Licence Ouverte / Etalab 2.0). NEVER store or
   send to the LLM any personal data (contact names, emails, phones): drop them
   at import with a field whitelist.
-- AI: Drupal AI module. Chat = official Anthropic Provider; embeddings = the
-  provider chosen in D-10 (Claude has none). API keys only in the Key module
-  via environment. Never Claude subscription OAuth tokens. Mandatory: JSON
+- AI: Drupal AI module, providers swappable by config. Embeddings = Gemini
+  free tier (D-10; Claude has none). Chat = Claude via the official Anthropic
+  Provider, or Gemini Flash until Claude credit exists. API keys only in the
+  Key module via environment variables in drupal/.ddev/.env. Never Claude subscription OAuth tokens. Mandatory: JSON
   schema validation, citation validation, content-hash cache (one embedding
   per tender), answer cache, daily/monthly limits, per-visitor rate limit.
 - AI only where rules fail (meaning-based retrieval, answers from free text).
