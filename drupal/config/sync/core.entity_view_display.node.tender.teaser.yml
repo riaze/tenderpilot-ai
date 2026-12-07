@@ -26,6 +26,7 @@ dependencies:
     - node.type.tender
   module:
     - datetime
+    - user
 id: node.tender.teaser
 targetEntityType: node
 bundle: tender
@@ -94,3 +95,4 @@ hidden:
   langcode: true
   links: true
   search_api_excerpt: true
+  tender_rag_similar: true

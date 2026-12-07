@@ -24,6 +24,14 @@ jobs:
     defaults:
       run:
         working-directory: drupal
+    # Read by web/sites/default/settings.php, as on the production host.
+    env:
+      DRUPAL_DB_NAME: drupal
+      DRUPAL_DB_USER: drupal
+      DRUPAL_DB_PASSWORD: drupal
+      DRUPAL_DB_HOST: 127.0.0.1
+      DRUPAL_DB_PORT: "3306"
+      DRUPAL_HASH_SALT: ci-only-not-a-secret
     services:
       # Same engine as DDEV and production. A fresh install on SQLite would
       # enable the sqlite driver module and differ from config/sync.
@@ -82,11 +90,12 @@ jobs:
         env:
           SIMPLETEST_DB: mysql://root:root@127.0.0.1:3306/drupal
 
+      # The database comes from settings.php (DRUPAL_DB_* below), as in
+      # production. With --db-url the installer stores the driver as its
+      # namespace, which the MariaDB vector provider rejects, and the vector
+      # index would not be created.
       - name: Install the site from config/sync
-        run: >-
-          vendor/bin/drush site:install --existing-config --yes
-          --db-url=mysql://drupal:drupal@127.0.0.1:3306/drupal
-          --account-name=admin
+        run: vendor/bin/drush site:install --existing-config --yes --account-name=admin
 
       # Core deletes English after a French install from config when nothing
       # had to be reverted (install_config_revert_install_changes()); a deploy
