@@ -1,0 +1,140 @@
+uuid: 3fe3242c-7f9e-4e4c-a594-2d0062b18555
+langcode: fr
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_buyer_org
+    - field.storage.node.field_cpv
+    - field.storage.node.field_deadline
+    - field.storage.node.field_department
+    - field.storage.node.field_description
+    - field.storage.node.field_notice_type
+    - search_api.server.tender_vectors
+  module:
+    - ai_search
+    - node
+    - taxonomy
+id: tenders_semantic
+name: "Appels d'offres (sémantique)"
+description: 'Whitelisted tender text, chunked and embedded for semantic search and RAG.'
+read_only: false
+field_settings:
+  buyer_org:
+    label: Acheteur
+    datasource_id: 'entity:node'
+    property_path: field_buyer_org
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_buyer_org
+  cpv_name:
+    label: CPV
+    datasource_id: 'entity:node'
+    property_path: 'field_cpv:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_cpv
+      module:
+        - taxonomy
+  deadline:
+    label: Deadline
+    datasource_id: 'entity:node'
+    property_path: field_deadline
+    type: date
+    dependencies:
+      config:
+        - field.storage.node.field_deadline
+  department:
+    label: 'Department ID'
+    datasource_id: 'entity:node'
+    property_path: field_department
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_department
+  department_name:
+    label: Département
+    datasource_id: 'entity:node'
+    property_path: 'field_department:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_department
+      module:
+        - taxonomy
+  description:
+    label: Description
+    datasource_id: 'entity:node'
+    property_path: field_description
+    type: text
+    dependencies:
+      config:
+        - field.storage.node.field_description
+  nid:
+    label: 'Node ID'
+    datasource_id: 'entity:node'
+    property_path: nid
+    type: integer
+    dependencies:
+      module:
+        - node
+  notice_type:
+    label: 'Notice type ID'
+    datasource_id: 'entity:node'
+    property_path: field_notice_type
+    type: integer
+    dependencies:
+      config:
+        - field.storage.node.field_notice_type
+  notice_type_name:
+    label: "Type d'avis"
+    datasource_id: 'entity:node'
+    property_path: 'field_notice_type:entity:name'
+    type: string
+    dependencies:
+      config:
+        - field.storage.node.field_notice_type
+      module:
+        - taxonomy
+  status:
+    label: Published
+    datasource_id: 'entity:node'
+    property_path: status
+    type: boolean
+    dependencies:
+      module:
+        - node
+  title:
+    label: Titre
+    datasource_id: 'entity:node'
+    property_path: title
+    type: string
+    dependencies:
+      module:
+        - node
+datasource_settings:
+  'entity:node':
+    bundles:
+      default: false
+      selected:
+        - tender
+    languages:
+      default: true
+      selected: {  }
+processor_settings:
+  add_url: {  }
+  aggregated_field: {  }
+  custom_value: {  }
+  entity_type: {  }
+  language_with_fallback: {  }
+  rendered_item: {  }
+tracker_settings:
+  ai_search_tracker:
+    indexing_order: fifo
+options:
+  cron_limit: 0
+  delete_on_fail: true
+  index_directly: false
+  track_changes_in_references: true
+server: tender_vectors

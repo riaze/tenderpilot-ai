@@ -1,0 +1,85 @@
+# French translation of TenderPilot RAG.
+msgid ""
+msgstr ""
+"Project-Id-Version: tender_rag\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n>1);\n"
+
+msgid "Search by meaning"
+msgstr "Recherche par sens"
+
+msgid "Describe a mission in your own words: tenders are ranked by meaning, not by exact keywords."
+msgstr "Décrivez une mission avec vos mots : les appels d'offres sont classés selon le sens, pas selon les mots exacts."
+
+msgid "Describe the mission you are looking for"
+msgstr "Décrivez la mission recherchée"
+
+msgid "e.g. redesign of a local authority website in Drupal"
+msgstr "ex. refonte du site d'une collectivité sous Drupal"
+
+msgctxt "Tender status filter"
+msgid "Status"
+msgstr "Statut"
+
+msgctxt "Tender status filter"
+msgid "Open"
+msgstr "Ouverts"
+
+msgctxt "Tender status filter"
+msgid "Closed"
+msgstr "Clôturés"
+
+msgctxt "Tender status filter"
+msgid "All"
+msgstr "Tous"
+
+msgid "Department"
+msgstr "Département"
+
+msgid "Notice type"
+msgstr "Type d'avis"
+
+msgctxt "Tender status filter"
+msgid "- Any -"
+msgstr "- Tous -"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Tenders closest in meaning: @count"
+msgstr "Appels d'offres les plus proches : @count"
+
+msgid "Ranking by similarity computed by an AI model. Always check the official notice; this is not legal or procurement advice."
+msgstr "Classement par similarité calculé par un modèle d'IA. Vérifiez toujours l'avis officiel ; ceci n'est pas un conseil juridique ni en marchés publics."
+
+msgid "Ranking by similarity computed by an AI model."
+msgstr "Classement par similarité calculé par un modèle d'IA."
+
+msgid "Matching passage:"
+msgstr "Passage correspondant :"
+
+msgid "No tender matches this description with these filters."
+msgstr "Aucun appel d'offres ne correspond à cette description avec ces filtres."
+
+msgid "Similar open tenders"
+msgstr "Appels d'offres ouverts similaires"
+
+msgid "Deadline: @date"
+msgstr "Date limite : @date"
+
+msgid "Similar tenders (AI)"
+msgstr "Appels d'offres similaires (IA)"
+
+msgid "Open tenders closest in meaning, from stored vectors."
+msgstr "Appels d'offres ouverts les plus proches par le sens, à partir des vecteurs enregistrés."
+
+msgid "You have made many searches in a short time."
+msgstr "Vous avez fait beaucoup de recherches en peu de temps."
+
+msgid "Search by meaning is unavailable right now."
+msgstr "La recherche par sens est indisponible pour le moment."
+
+msgid "<a href=\":url\">Search the same words in the listing</a> instead."
+msgstr "<a href=\":url\">Cherchez les mêmes mots dans la liste</a> à la place."

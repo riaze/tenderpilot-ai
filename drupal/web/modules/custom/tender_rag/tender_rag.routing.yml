@@ -1,0 +1,7 @@
+tender_rag.search:
+  path: '/appels-offres/recherche'
+  defaults:
+    _controller: '\Drupal\tender_rag\Controller\SemanticSearchController::page'
+    _title: 'Search by meaning'
+  requirements:
+    _permission: 'access content'

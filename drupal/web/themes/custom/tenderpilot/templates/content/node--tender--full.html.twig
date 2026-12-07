@@ -52,6 +52,9 @@
     </section>
   {% endif %}
 
+  {# Similar open tenders by meaning (tender_rag), labelled as AI ranking. #}
+  {{ content.tender_rag_similar }}
+
   <p class="tender__source">
     {{ 'Source: BOAMP (DILA), reused under the <a href="@licence">Licence Ouverte / Etalab 2.0</a>.'|t({'@licence': 'https://www.etalab.gouv.fr/licence-ouverte-open-licence/'}) }}
   </p>

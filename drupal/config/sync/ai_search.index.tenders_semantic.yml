@@ -1,0 +1,25 @@
+index_id: tenders_semantic
+indexing_options:
+  title:
+    indexing_option: contextual_content
+  buyer_org:
+    indexing_option: contextual_content
+  notice_type_name:
+    indexing_option: contextual_content
+  department_name:
+    indexing_option: contextual_content
+  cpv_name:
+    indexing_option: contextual_content
+  description:
+    indexing_option: main_content
+  nid:
+    indexing_option: attributes
+  notice_type:
+    indexing_option: attributes
+  department:
+    indexing_option: attributes
+  deadline:
+    indexing_option: attributes
+  status:
+    indexing_option: attributes
+results_cache_mode: shared

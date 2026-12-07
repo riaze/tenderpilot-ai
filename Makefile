@@ -13,9 +13,11 @@ DRUPAL_DIR := drupal
 ifeq ($(CI),true)
   EXEC  := cd $(DRUPAL_DIR) &&
   DRUSH := cd $(DRUPAL_DIR) && vendor/bin/drush
+  TEST_DB := mysql://root:root@127.0.0.1:3306/drupal
 else
   EXEC  := cd $(DRUPAL_DIR) && ddev exec
   DRUSH := cd $(DRUPAL_DIR) && ddev drush
+  TEST_DB := mysql://db:db@db/db
 endif
 
 .PHONY: help setup start stop lint test export-config config-check secrets-scan hooks lighthouse
@@ -49,8 +51,8 @@ lint: ## composer validate, PHPCS (Drupal standard) and PHPStan
 	$(EXEC) vendor/bin/phpcs
 	$(EXEC) vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 
-test: ## PHPUnit: unit and kernel tests of custom code
-	$(EXEC) vendor/bin/phpunit --testsuite=custom
+test: ## PHPUnit: unit and kernel tests of custom code (kernel tests on MariaDB)
+	$(EXEC) env SIMPLETEST_DB=$(TEST_DB) vendor/bin/phpunit --testsuite=custom
 
 export-config: ## Export the active configuration to drupal/config/sync
 	$(DRUSH) config:export -y

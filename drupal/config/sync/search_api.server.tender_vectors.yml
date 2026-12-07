@@ -1,0 +1,30 @@
+uuid: 67c3625c-7c3a-44cb-96d9-712aaa9a6ec9
+langcode: fr
+status: true
+dependencies:
+  module:
+    - ai_search
+    - ai_vdb_provider_mariadb
+id: tender_vectors
+name: "Vecteurs des appels d'offres"
+description: 'Gemini embeddings stored in the site MariaDB (native VECTOR type).'
+backend: search_api_ai_search
+backend_config:
+  chat_model: gpt-3.5
+  database: mariadb
+  database_settings:
+    database_name: null
+    collection: tender_vectors
+    metric: cosine_similarity
+  embeddings_engine: gemini__models/gemini-embedding-001
+  embeddings_engine_configuration:
+    set_dimensions: false
+    dimensions: 3072
+  embedding_strategy: contextual_chunks
+  embedding_strategy_configuration:
+    chunk_size: '500'
+    chunk_min_overlap: '50'
+    contextual_content_max_percentage: '30'
+    skip_moderation: true
+  embedding_strategy_details: ''
+  include_raw_embedding_vector: false

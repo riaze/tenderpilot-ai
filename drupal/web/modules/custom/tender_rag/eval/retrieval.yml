@@ -1,0 +1,54 @@
+# Retrieval evaluation set (FR-21), used by `drush tender:rag-eval`.
+#
+# Each query is something a visitor would type on the "search by meaning"
+# page. "relevant" lists the BOAMP notice IDs judged relevant to it.
+#
+# How the judgements were made (pooling, as in TREC): for each query the
+# candidates were the semantic top 10, the keyword-listing top 10 and every
+# tender whose title or description matched a broad list of synonyms. Each
+# candidate was judged from its title and description. Tenders outside that
+# pool are assumed not relevant. Judged on the 564 tenders imported by
+# 2026-12-05; a later import can add relevant tenders that are not listed.
+version: '1.0'
+judged_by: 'Claude (draft), to be reviewed by the client at gate 3'
+queries:
+  - query: 'refonte de site internet'
+    relevant: ['26-97266', '26-99260', '26-92387', '26-89487', '26-89656', '26-115080', '26-99882', '26-115325']
+  - query: "développement d'un site web sous Drupal"
+    relevant: ['26-107274', '26-116592', '26-108798']
+  - query: 'tierce maintenance applicative'
+    relevant: ['26-116084', '26-95726', '26-106124', '26-94735', '26-91006', '26-116375', '26-89161', '26-112258', '26-104573', '26-116592', '26-113794', '26-110698', '26-106967', '26-107115', '26-106125', '26-89386', '26-88281', '26-84980', '26-85475', '26-85534', '26-85853', '26-89313', '26-105289', '26-99116', '26-105271']
+  - query: 'hébergement et infogérance des serveurs'
+    relevant: ['26-117002', '26-104265', '26-113790', '26-106810', '26-87220', '26-97891', '26-114184', '26-91870', '26-98047', '26-84747', '26-85151', '26-85267', '26-85753', '26-87202', '26-113450', '26-92365', '26-89554', '26-114360']
+  - query: "audit de cybersécurité et tests d'intrusion"
+    relevant: ['26-116500', '26-95950', '26-106561', '26-105873', '26-104521', '26-103489', '26-107947', '26-99645', '26-89720', '26-104751']
+  - query: 'logiciel de billetterie'
+    relevant: ['26-85098', '26-116423', '26-93714', '26-85375', '26-101141', '26-86806', '26-91129']
+  - query: "système d'information géographique"
+    relevant: ['26-95859', '26-111310', '26-107006', '26-108863']
+  - query: 'gestion électronique des documents et archivage'
+    relevant: ['26-106147', '26-87008', '26-85180', '26-108017', '26-115522', '26-98744']
+  - query: 'accessibilité numérique RGAA'
+    relevant: ['26-109140', '26-108592', '26-100789', '26-85619']
+  - query: "développement d'une application mobile"
+    relevant: ['26-107006', '26-108863', '26-110556', '26-89705', '26-116659']
+  - query: 'formation des agents aux outils bureautiques'
+    relevant: ['26-104840', '26-91237']
+  - query: 'logiciel de gestion des ressources humaines et de la paie'
+    relevant: ['26-87123', '26-113594', '26-101178', '26-109319', '26-102271', '26-112970', '26-94633', '26-99116', '26-94955', '26-85119']
+  - query: 'progiciel de gestion financière et comptable'
+    relevant: ['26-87123', '26-114562', '26-86195', '26-112182', '26-91006', '26-93144']
+  - query: 'intelligence artificielle et exploitation des données'
+    relevant: ['26-100942', '26-111009', '26-94417', '26-87600', '26-109580', '26-114130', '26-93269', '26-96703', '26-101132', '26-103042', '26-112611']
+  - query: 'maintenance du parc informatique et des postes de travail'
+    relevant: ['26-103964', '26-97891', '26-113937', '26-85151', '26-103587', '26-90413', '26-85527']
+  - query: 'téléphonie et réseaux'
+    relevant: ['26-89473', '26-84830', '26-85993', '26-109461', '26-96076', '26-95917', '26-86996', '26-93116', '26-97826', '26-89814', '26-89979', '26-95658']
+  - query: 'logiciel pour médiathèques et bibliothèques'
+    relevant: ['26-89815', '26-98177', '26-113676']
+  - query: 'plateforme de formation en ligne e-learning'
+    relevant: ['26-102996', '26-112518']
+  - query: 'portail famille et démarches en ligne pour les usagers'
+    relevant: ['26-93211', '26-87597', '26-107560', '26-108041', '26-86806', '26-109762', '26-86701']
+  - query: "assistance à maîtrise d'ouvrage pour un système d'information"
+    relevant: ['26-100305', '26-94454', '26-114595', '26-99796', '26-111185', '26-100792']

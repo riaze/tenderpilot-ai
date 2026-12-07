@@ -1,0 +1,47 @@
+services:
+  logger.channel.tender_rag:
+    parent: logger.channel_base
+    arguments: ['tender_rag']
+
+  tender_rag.clock:
+    class: Drupal\tender_rag\Usage\SiteClock
+    arguments: ['@datetime.time', '@config.factory']
+
+  tender_rag.usage:
+    class: Drupal\tender_rag\Usage\UsageRepository
+    arguments: ['@database']
+
+  tender_rag.guard:
+    class: Drupal\tender_rag\Usage\UsageGuard
+    arguments:
+      - '@tender_rag.usage'
+      - '@tender_rag.clock'
+      - '@config.factory'
+      - '@logger.channel.tender_rag'
+    tags:
+      - { name: event_subscriber }
+
+  tender_rag.vector_store:
+    class: Drupal\tender_rag\Index\VectorStore
+    arguments: ['@database', '@entity_type.manager', '@config.factory']
+
+  tender_rag.index_runner:
+    class: Drupal\tender_rag\Index\IndexRunner
+    arguments:
+      - '@config.factory'
+      - '@tender_rag.vector_store'
+      - '@tender_rag.guard'
+      - '@logger.channel.tender_rag'
+
+  tender_rag.embedder:
+    class: Drupal\tender_rag\Search\Embedder
+    arguments: ['@ai.provider']
+
+  tender_rag.semantic_search:
+    class: Drupal\tender_rag\Search\SemanticSearch
+    arguments:
+      - '@tender_rag.embedder'
+      - '@cache.default'
+      - '@config.factory'
+      - '@datetime.time'
+      - '@tender_rag.vector_store'

@@ -253,9 +253,11 @@ hr {
   color: var(--color-accent);
 }
 
-.site-nav ul,
-.language-switcher ul,
-.footer-nav ul {
+/* :not(.contextual-links) leaves Drupal's edit menus (shown to editors on
+   hover) hidden until their pencil button is clicked. */
+.site-nav ul:not(.contextual-links),
+.language-switcher ul:not(.contextual-links),
+.footer-nav ul:not(.contextual-links) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
@@ -264,8 +266,8 @@ hr {
   list-style: none;
 }
 
-.site-nav a,
-.language-switcher a {
+.site-nav ul:not(.contextual-links) a,
+.language-switcher ul:not(.contextual-links) a {
   display: inline-block;
   padding-block: var(--space-2);
   color: var(--color-text);
@@ -273,19 +275,19 @@ hr {
   text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav a.is-active,
-.site-nav a[aria-current="page"] {
+.site-nav ul:not(.contextual-links) a:hover,
+.site-nav ul:not(.contextual-links) a.is-active,
+.site-nav ul:not(.contextual-links) a[aria-current="page"] {
   color: var(--color-accent);
   text-decoration: underline;
 }
 
-.language-switcher a {
+.language-switcher ul:not(.contextual-links) a {
   color: var(--color-muted);
   font-size: var(--step--1);
 }
 
-.language-switcher a.is-active {
+.language-switcher ul:not(.contextual-links) a.is-active {
   color: var(--color-text);
   text-decoration: underline;
 }
@@ -737,6 +739,10 @@ select {
   border-left-color: var(--color-error);
 }
 
+.messages--warning {
+  border-left-color: var(--color-accent);
+}
+
 /* Drupal admin tabs for logged-in editors. */
 .tabs {
   display: flex;
@@ -768,4 +774,50 @@ select {
   .site-main {
     padding-block: var(--space-6);
   }
+}
+
+/* Search by meaning and similar tenders (tender_rag) ---------------------------- */
+.tender-rag__intro {
+  color: var(--color-muted);
+}
+
+/* The card and its matching passage form one grid cell. */
+.tender-rag__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tender-rag__passage {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-muted);
+  font-size: var(--step--1);
+}
+
+.ai-notice {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: var(--step--1);
+  font-style: italic;
+}
+
+.tender-similar {
+  margin-block: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.tender-similar__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-4);
+}
+
+.tender-similar__deadline {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--step--1);
 }

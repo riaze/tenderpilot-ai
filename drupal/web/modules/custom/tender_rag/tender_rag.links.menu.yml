@@ -1,0 +1,5 @@
+tender_rag.search:
+  title: 'Search by meaning'
+  route_name: tender_rag.search
+  menu_name: main
+  weight: 5

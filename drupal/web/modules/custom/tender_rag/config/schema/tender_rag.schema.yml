@@ -1,0 +1,53 @@
+tender_rag.settings:
+  type: config_object
+  label: 'TenderPilot RAG settings'
+  mapping:
+    enabled:
+      type: boolean
+      label: 'Allow AI calls (kill switch)'
+    index_id:
+      type: string
+      label: 'Search API index holding the tender vectors'
+    limits:
+      type: sequence
+      label: 'Call limits per AI operation type'
+      sequence:
+        type: mapping
+        label: 'Limits'
+        mapping:
+          daily:
+            type: integer
+            label: 'Maximum calls per day'
+          monthly:
+            type: integer
+            label: 'Maximum calls per month'
+    rate_per_minute:
+      type: sequence
+      label: 'Provider requests allowed per minute, per operation type (0 = no pacing)'
+      sequence:
+        type: integer
+        label: 'Requests per minute'
+    price_per_million_tokens:
+      type: sequence
+      label: 'Estimated price in USD per million input tokens, per operation type'
+      sequence:
+        type: float
+        label: 'Price'
+    query_rate_limit:
+      type: integer
+      label: 'Uncached semantic queries allowed per visitor per hour'
+    top_k:
+      type: integer
+      label: 'Results per semantic search'
+    similar_count:
+      type: integer
+      label: 'Tenders in the similar tenders block'
+    cron_batch:
+      type: integer
+      label: 'Tenders indexed per cron run'
+
+# AI Search ships its chunk-aware tracker without a config schema. It extends
+# Search API's "Basic" tracker and takes the same settings.
+plugin.plugin_configuration.search_api_tracker.ai_search_tracker:
+  type: plugin.plugin_configuration.search_api_tracker.default
+  label: 'AI Search chunked tracker settings'
